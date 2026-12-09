@@ -2,8 +2,9 @@
 #
 # Set up a new Mac from this repo.
 #
-#   git clone https://github.com/SenorLlama/dotfiles.git ~/dotfiles
-#   cd ~/dotfiles && ./bootstrap.sh
+#   bash -c "$(curl -fsSL https://raw.githubusercontent.com/SenorLlama/dotfiles/master/install.sh)"
+#
+# or, from a clone of this repo:  ./bootstrap.sh
 #
 # Safe to run more than once: every step checks what is already done.
 
@@ -75,12 +76,14 @@ fi
 
 # ---------------------------------------------------------------------------
 info "Linking dotfiles"
+# link <path in repo> [destination]   (destination defaults to ~/<path in repo>)
 link() {
-    local src="$DOTFILES_DIR/$1" dest="$HOME/$1"
+    local src="$DOTFILES_DIR/$1" dest="${2:-$HOME/$1}"
     if [[ -L "$dest" && "$(readlink "$dest")" == "$src" ]]; then
         ok "$dest already linked"
         return
     fi
+    mkdir -p "$(dirname "$dest")"
     if [[ -e "$dest" || -L "$dest" ]]; then
         mkdir -p "$BACKUP_DIR"
         mv "$dest" "$BACKUP_DIR/"
@@ -91,6 +94,51 @@ link() {
 }
 link .zshrc
 link .gitconfig
+link config/starship.toml "$HOME/.config/starship.toml"
+
+# ---------------------------------------------------------------------------
+info "macOS settings"
+"$DOTFILES_DIR/macos.sh"
+
+# ---------------------------------------------------------------------------
+info "App settings"
+APPS="$DOTFILES_DIR/apps"
+
+# iTerm2: load and save settings in the repo folder.
+if [[ -f "$APPS/iterm2/com.googlecode.iterm2.plist" ]]; then
+    defaults write com.googlecode.iterm2 PrefsCustomFolder -string "$APPS/iterm2"
+    defaults write com.googlecode.iterm2 LoadPrefsFromCustomFolder -bool true
+    ok "iTerm2 uses settings from apps/iterm2 (applies next time iTerm2 opens)"
+else
+    warn "no iTerm2 settings in apps/iterm2 yet (see apps/README.md)"
+fi
+
+# Sublime Text: link the User package folder.
+if [[ -d "$APPS/sublime/User" ]]; then
+    link apps/sublime/User "$HOME/Library/Application Support/Sublime Text/Packages/User"
+else
+    warn "no Sublime Text settings in apps/sublime/User yet (see apps/README.md)"
+fi
+
+# Raycast: open the newest export; Raycast asks for its password.
+RAYCONFIG="$(find "$APPS/raycast" -name '*.rayconfig' -print 2>/dev/null | sort | tail -1)"
+RAYCAST_MARK="$HOME/.local/state/dotfiles/raycast-imported"
+if [[ -n "$RAYCONFIG" && "$(cat "$RAYCAST_MARK" 2>/dev/null || true)" == "$(basename "$RAYCONFIG")" ]]; then
+    ok "Raycast already imported $(basename "$RAYCONFIG")"
+elif [[ -n "$RAYCONFIG" ]]; then
+    if open -a Raycast "$RAYCONFIG"; then
+        mkdir -p "$(dirname "$RAYCAST_MARK")"
+        basename "$RAYCONFIG" > "$RAYCAST_MARK"
+        ok "opened $(basename "$RAYCONFIG") in Raycast"
+    else
+        warn "could not open $RAYCONFIG; import it from Raycast by hand"
+    fi
+else
+    warn "no Raycast export in apps/raycast yet (see apps/README.md)"
+fi
+
+# GoLand: import is manual; reminder printed at the end.
+[[ -f "$APPS/goland/settings.zip" ]] || warn "no GoLand export in apps/goland yet (see apps/README.md)"
 
 # ---------------------------------------------------------------------------
 info "Node.js (latest LTS, through fnm)"
@@ -120,8 +168,11 @@ cat <<'EOF'
   2. Open a new terminal window to load the new .zshrc.
   3. Run 'gh auth login' to sign in to GitHub.
   4. Open each app once to sign in and grant the permissions it asks for.
-  5. In iTerm2, set the font to "JetBrainsMono Nerd Font" (Settings > Profiles > Text)
-     so the Starship prompt icons show.
+  5. If your saved iTerm2 settings don't already use it, set the font to
+     "JetBrainsMono Nerd Font" (Settings > Profiles > Text) so Starship icons show.
   6. Install Muse (Meta) from https://ai.meta.com/muse/download/
      (Homebrew has no working cask for it yet.)
+  7. GoLand: File > Manage IDE Settings > Import Settings, and pick
+     apps/goland/settings.zip in this repo.
+  8. Log out and back in so key repeat and tap to click apply.
 EOF

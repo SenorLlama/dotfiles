@@ -1,0 +1,8 @@
+# Starship prompt config. Linked to ~/.config/starship.toml by bootstrap.sh.
+# All options: https://starship.rs/config/
+
+# Don't print a blank line before each prompt.
+add_newline = false
+
+# Give up on slow git status checks in huge repos instead of hanging.
+command_timeout = 1000

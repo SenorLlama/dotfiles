@@ -1,0 +1,9 @@
+# Sublime: caches and machine specific files
+sublime/User/Package Control.cache/
+sublime/User/Package Control.last-run
+sublime/User/Package Control.ca-*
+sublime/User/Package Control.merged-ca-bundle
+sublime/User/Package Control.system-ca-bundle
+sublime/User/Package Control.user-ca-bundle
+sublime/User/oscrypto-ca-bundle.crt
+sublime/User/*.sublime_session
