@@ -10,7 +10,7 @@ Paste this into Terminal:
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/SenorLlama/dotfiles/master/install.sh)"
 ```
 
-It installs the Xcode Command Line Tools if needed, clones this repo to `~/dotfiles`, and runs `bootstrap.sh`.
+It installs the Xcode Command Line Tools if needed, creates `~/work` and clones this repo to `~/work/dotfiles`, and runs `bootstrap.sh`.
 Already have a clone? Run `./bootstrap.sh` from it instead.
 
 Everything is safe to run more than once. `bootstrap.sh`:
@@ -29,7 +29,7 @@ Everything is safe to run more than once. `bootstrap.sh`:
 On the old Mac, save its settings into the repo:
 
 ```sh
-cd ~/dotfiles && git pull && ./scripts/export-app-settings.sh
+cd ~/work/dotfiles && git pull && ./scripts/export-app-settings.sh
 ```
 
 It:

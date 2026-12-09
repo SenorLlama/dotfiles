@@ -4,13 +4,13 @@
 #
 #   bash -c "$(curl -fsSL https://raw.githubusercontent.com/SenorLlama/dotfiles/master/install.sh)"
 #
-# Clones (or updates) this repo into ~/dotfiles, then runs bootstrap.sh.
+# Clones (or updates) this repo into ~/work/dotfiles, then runs bootstrap.sh.
 # Set DOTFILES_DIR to clone somewhere else.
 
 set -euo pipefail
 
 REPO_URL="https://github.com/SenorLlama/dotfiles.git"
-DOTFILES_DIR="${DOTFILES_DIR:-$HOME/dotfiles}"
+DOTFILES_DIR="${DOTFILES_DIR:-$HOME/work/dotfiles}"
 
 [[ "$(uname -s)" == "Darwin" ]] || { echo "This script is for macOS." >&2; exit 1; }
 
@@ -29,6 +29,7 @@ if [[ -d "$DOTFILES_DIR/.git" ]]; then
     git -C "$DOTFILES_DIR" pull --ff-only
 else
     echo "==> Cloning dotfiles into $DOTFILES_DIR"
+    mkdir -p "$(dirname "$DOTFILES_DIR")"
     git clone "$REPO_URL" "$DOTFILES_DIR"
 fi
 
