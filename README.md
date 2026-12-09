@@ -20,22 +20,28 @@ Everything is safe to run more than once. `bootstrap.sh`:
 3. Installs everything in [`Brewfile`](Brewfile)
 4. Installs Oh My Zsh
 5. Links `.zshrc`, `.gitconfig` and `config/starship.toml` into your home folder (old copies go to `~/.dotfiles-backup/`)
-6. Applies macOS settings from [`macos.sh`](macos.sh): Dock, hot corners, Finder, key repeat, tap to click, screenshots folder
+6. Applies macOS settings from [`config/macos-settings.sh`](config/macos-settings.sh): Dock, hot corners, Finder, key repeat, tap to click, screenshots folder
 7. Restores app settings from [`apps/`](apps/README.md): iTerm2, Sublime Text, Raycast, GoLand
 8. Installs the latest Node LTS (fnm) and the latest Python (uv)
 
 ## Before you switch Macs
 
-On the old Mac, save your app settings into the repo:
+On the old Mac, save its settings into the repo:
 
 ```sh
-./scripts/export-app-settings.sh
+cd ~/dotfiles && git pull && ./scripts/export-app-settings.sh
 ```
 
-It copies iTerm2 and Sublime Text settings and tells you how to export Raycast and GoLand. See [`apps/README.md`](apps/README.md).
+It:
+
+- Reads your current macOS settings (Dock, hot corners, Finder, keyboard, trackpad, screenshots) into [`config/macos-settings.sh`](config/macos-settings.sh), which `macos.sh` applies on the new Mac
+- Copies iTerm2 and Sublime Text settings, and warns about anything in Sublime's settings that looks like an API key (this repo is public)
+- Tells you how to export Raycast and GoLand settings
+
+Then review with `git diff`, commit and push. See [`apps/README.md`](apps/README.md) for the app details.
 
 ## Changing things
 
 - **Apps:** edit `Brewfile`, then run `brew bundle` in this folder.
-- **macOS settings:** edit `macos.sh`, then run `./macos.sh`.
+- **macOS settings:** edit `config/macos-settings.sh`, then run `./macos.sh`.
 - **Shell, git, prompt, Sublime, iTerm2:** these are linked to the repo, so changes save here directly. Commit them.
