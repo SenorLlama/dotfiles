@@ -55,10 +55,28 @@ ok "$(brew --version | head -1) at $(brew --prefix)"
 
 # ---------------------------------------------------------------------------
 info "Packages and apps from Brewfile"
-brew update
-if ! brew bundle --file="$DOTFILES_DIR/Brewfile"; then
-    warn "some items in the Brewfile failed. The rest were installed."
-    warn "Run 'brew bundle --file=$DOTFILES_DIR/Brewfile' again later to retry them."
+# Downloads come from many different servers, and any one of them can drop a
+# connection. Retry each download, then retry the whole bundle: brew bundle
+# skips what is already installed, so each pass only retries what failed.
+export HOMEBREW_CURL_RETRIES=5
+BREWFILE="$DOTFILES_DIR/Brewfile"
+brew update || warn "brew update failed (network?). Continuing with the current package list."
+
+BUNDLE_MISSING=""
+for attempt in 1 2 3; do
+    if brew bundle --file="$BREWFILE"; then
+        break
+    fi
+    if [[ $attempt -lt 3 ]]; then
+        warn "some downloads failed. Retrying the missing ones in 15 seconds (attempt $((attempt + 1)) of 3)..."
+        sleep 15
+    fi
+done
+if brew bundle check --file="$BREWFILE" --no-upgrade >/dev/null 2>&1; then
+    ok "everything in the Brewfile is installed"
+else
+    BUNDLE_MISSING="$(brew bundle check --file="$BREWFILE" --no-upgrade --verbose 2>/dev/null | grep -E '^→|needs to be installed' || true)"
+    warn "some items are still missing after 3 tries. Setup will continue."
 fi
 
 # ---------------------------------------------------------------------------
@@ -68,10 +86,12 @@ if [[ -d "$HOME/.oh-my-zsh" ]]; then
 else
     # --unattended: don't switch into a new shell (that would stop this script)
     # KEEP_ZSHRC: don't write its own .zshrc; ours is linked below
-    RUNZSH=no CHSH=no KEEP_ZSHRC=yes sh -c \
-        "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" \
-        "" --unattended
-    ok "installed"
+    if omz_installer="$(curl -fsSL --retry 3 https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" \
+        && RUNZSH=no CHSH=no KEEP_ZSHRC=yes sh -c "$omz_installer" "" --unattended; then
+        ok "installed"
+    else
+        warn "Oh My Zsh install failed (network?). Run ./bootstrap.sh again to retry."
+    fi
 fi
 
 # ---------------------------------------------------------------------------
@@ -162,6 +182,12 @@ fi
 
 # ---------------------------------------------------------------------------
 info "Done"
+if [[ -n "$BUNDLE_MISSING" ]]; then
+    printf '\033[1;33m  These Brewfile items did not install (usually a dropped download):\033[0m\n'
+    while IFS= read -r line; do echo "    $line"; done <<< "$BUNDLE_MISSING"
+    echo "  Run ./bootstrap.sh again to retry them. Everything already done is skipped."
+    echo
+fi
 cat <<'EOF'
   Next steps:
   1. Restart your Mac so DisplayLink can load its driver.
