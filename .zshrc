@@ -1,5 +1,9 @@
-# If you come from bash you might have to change your $PATH.
-# export PATH=$HOME/bin:/usr/local/bin:$PATH
+# Homebrew: /opt/homebrew on Apple Silicon, /usr/local on Intel
+if [[ -x /opt/homebrew/bin/brew ]]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+elif [[ -x /usr/local/bin/brew ]]; then
+  eval "$(/usr/local/bin/brew shellenv)"
+fi
 
 # Path to your oh-my-zsh installation.
 export ZSH="$HOME/.oh-my-zsh"
@@ -8,7 +12,7 @@ export ZSH="$HOME/.oh-my-zsh"
 # load a random theme each time oh-my-zsh is loaded, in which case,
 # to know which specific one was loaded, run: echo $RANDOM_THEME
 # See https://github.com/ohmyzsh/ohmyzsh/wiki/Themes
-ZSH_THEME="robbyrussell"
+ZSH_THEME=""  # prompt comes from Starship (see the end of this file)
 
 # Which plugins would you like to load?
 # Standard plugins can be found in $ZSH/plugins/
@@ -50,39 +54,27 @@ alias gco="git checkout "
 alias gcb="git checkout -b "
 alias gtg="git tag "
 alias gpt="git push origin --tags"
-alias git_clean="git fetch -p && git branch -vv | grep ': gone]' | awk '{print $1}' | xargs git branch -D"
+# git_clean: delete local branches whose branch on GitHub was deleted (e.g. after a PR merges)
+alias git_clean="git fetch -p && git branch -vv | grep ': gone]' | awk '{print \$1}' | xargs git branch -D"
 function parse_git_branch {
   git branch --no-color 2> /dev/null | sed -e '/^[^*]/d' -e 's/* \(.*\)/\1/'
 }
 
-autoload -Uz compinit && compinit
-autoload -Uz add-zsh-hook
-autoload -Uz vcs_info
-
-add-zsh-hook precmd vcs_info
-
-zstyle ':vcs_info:*' enable git
-zstyle ':vcs_info:*' formats " %F{cyan}%c%u(%b)%f"
-zstyle ':vcs_info:*' actionformats " %F{cyan}%c%u(%b)%f %a"
-zstyle ':vcs_info:*' stagedstr "%F{green}"
-zstyle ':vcs_info:*' unstagedstr "%F{red}"
-zstyle ':vcs_info:*' check-for-changes true
-
-zstyle ':vcs_info:git*+set-message:*' hooks git-untracked
-
-+vi-git-untracked() {
-  if git --no-optional-locks status --porcelain 2> /dev/null | grep -q "^??"; then
-    hook_com[staged]+="%F{red}"
-  fi
-}
-
-setopt PROMPT_SUBST
-export PROMPT='%n:%1~$vcs_info_msg_0_ %# '
 
 
-#GitHub
-git config --global --add color.ui true
-git config --global --add color.diff true
-git config --global user.name "Marvin Guerra"
-git config --global user.email marvin@marvinguerra.com
-git config --global core.editor "stt"
+# Node version manager (switches Node version per project on cd)
+if command -v fnm >/dev/null 2>&1; then
+  eval "$(fnm env --use-on-cd --shell zsh)"
+fi
+
+# Git settings live in ~/.gitconfig (linked from this repo by bootstrap.sh)
+
+# Suggest commands from history as you type (press the right arrow to accept)
+if [[ -n "$HOMEBREW_PREFIX" && -f "$HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh" ]]; then
+  source "$HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
+fi
+
+# Prompt: Starship (keep this last)
+if command -v starship >/dev/null 2>&1; then
+  eval "$(starship init zsh)"
+fi
