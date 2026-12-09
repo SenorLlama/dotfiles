@@ -120,6 +120,8 @@ cat <<'EOF'
   2. Open a new terminal window to load the new .zshrc.
   3. Run 'gh auth login' to sign in to GitHub.
   4. Open each app once to sign in and grant the permissions it asks for.
-  5. Install Muse (Meta) from https://ai.meta.com/muse/download/
+  5. In iTerm2, set the font to "JetBrainsMono Nerd Font" (Settings > Profiles > Text)
+     so the Starship prompt icons show.
+  6. Install Muse (Meta) from https://ai.meta.com/muse/download/
      (Homebrew has no working cask for it yet.)
 EOF

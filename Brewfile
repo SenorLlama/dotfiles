@@ -13,6 +13,10 @@ brew "gradle"
 brew "fnm"      # Node version manager (bootstrap installs the latest LTS)
 brew "uv"       # Python versions, virtualenvs and packages
 
+# ---------- Shell ----------
+brew "starship"             # prompt
+brew "zsh-autosuggestions"  # suggestions from history as you type
+
 # ---------- Fonts ----------
 cask "font-jetbrains-mono-nerd-font"
 
