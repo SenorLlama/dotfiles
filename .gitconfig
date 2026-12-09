@@ -1,0 +1,7 @@
+[user]
+	name = Marvin Guerra
+	email = marvin@marvinguerra.com
+[core]
+	editor = subl -w
+[color]
+	ui = auto

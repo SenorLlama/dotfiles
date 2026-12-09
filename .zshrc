@@ -1,5 +1,9 @@
-# If you come from bash you might have to change your $PATH.
-# export PATH=$HOME/bin:/usr/local/bin:$PATH
+# Homebrew: /opt/homebrew on Apple Silicon, /usr/local on Intel
+if [[ -x /opt/homebrew/bin/brew ]]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+elif [[ -x /usr/local/bin/brew ]]; then
+  eval "$(/usr/local/bin/brew shellenv)"
+fi
 
 # Path to your oh-my-zsh installation.
 export ZSH="$HOME/.oh-my-zsh"
@@ -80,9 +84,9 @@ setopt PROMPT_SUBST
 export PROMPT='%n:%1~$vcs_info_msg_0_ %# '
 
 
-#GitHub
-git config --global --add color.ui true
-git config --global --add color.diff true
-git config --global user.name "Marvin Guerra"
-git config --global user.email marvin@marvinguerra.com
-git config --global core.editor "stt"
+# Node version manager (switches Node version per project on cd)
+if command -v fnm >/dev/null 2>&1; then
+  eval "$(fnm env --use-on-cd --shell zsh)"
+fi
+
+# Git settings live in ~/.gitconfig (linked from this repo by bootstrap.sh)
