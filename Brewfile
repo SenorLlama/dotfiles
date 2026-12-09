@@ -24,6 +24,7 @@ cask "google-chrome"
 cask "claude"
 cask "chatgpt"
 cask "wispr-flow"
+# Muse (Meta) has no working cask yet; bootstrap.sh prints the download link.
 
 # ---------- Development ----------
 cask "goland"
