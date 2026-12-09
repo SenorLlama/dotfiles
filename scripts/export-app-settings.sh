@@ -3,7 +3,7 @@
 # Run on your CURRENT Mac to copy its macOS settings and app settings into
 # this repo, so a new Mac set up from the repo matches this one.
 #
-#   cd ~/dotfiles && ./scripts/export-app-settings.sh
+#   cd ~/work/dotfiles && ./scripts/export-app-settings.sh
 #
 # Then review the changes with `git status` / `git diff` and commit them.
 
