@@ -42,6 +42,7 @@ cask "notion"
 cask "raycast"
 cask "slack"
 cask "ticktick"
+cask "zoom"
 
 # ---------- Hardware and peripherals ----------
 cask "displaylink"              # DisplayLink Manager (needs a reboot after install)
