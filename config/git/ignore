@@ -1,0 +1,3 @@
+# Ignored in every repo. Linked to ~/.config/git/ignore by bootstrap.sh.
+.DS_Store
+._*

@@ -5,3 +5,21 @@
 	editor = subl -w
 [color]
 	ui = auto
+[init]
+	defaultBranch = main
+[pull]
+	# Refuse to make surprise merge commits; rebase or merge on purpose.
+	ff = only
+[push]
+	# First push of a new branch sets its upstream, no -u needed.
+	autoSetupRemote = true
+[fetch]
+	# Forget branches that were deleted on GitHub.
+	prune = true
+# Sign in to GitHub over HTTPS with the GitHub CLI ('gh auth login').
+[credential "https://github.com"]
+	helper =
+	helper = !gh auth git-credential
+[credential "https://gist.github.com"]
+	helper =
+	helper = !gh auth git-credential

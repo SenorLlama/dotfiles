@@ -15,11 +15,11 @@ Already have a clone? Run `./bootstrap.sh` from it instead.
 
 Everything is safe to run more than once. `bootstrap.sh`:
 
-1. Installs the Xcode Command Line Tools
+1. Asks for your password once (and turns on Touch ID for sudo), then installs the Xcode Command Line Tools
 2. Installs Homebrew and puts it on your PATH
 3. Installs everything in [`Brewfile`](Brewfile)
 4. Installs Oh My Zsh
-5. Links `.zshrc`, `.gitconfig` and `config/starship.toml` into your home folder (old copies go to `~/.dotfiles-backup/`)
+5. Links `.zshrc`, `.gitconfig`, `config/starship.toml` and the global git ignore list (`config/git/ignore`) into your home folder (old copies go to `~/.dotfiles-backup/`)
 6. Applies macOS settings from [`config/macos-settings.sh`](config/macos-settings.sh): Dock, hot corners, Finder, key repeat, tap to click, screenshots folder
 7. Restores app settings from [`apps/`](apps/README.md): iTerm2, Sublime Text, Raycast, GoLand
 8. Installs the latest Node LTS (fnm) and the latest Python (uv)
