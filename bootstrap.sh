@@ -23,6 +23,30 @@ trap 'fail "bootstrap.sh stopped at line $LINENO. Fix the error above and run it
 [[ "$(uname -s)" == "Darwin" ]] || fail "This script is for macOS."
 
 # ---------------------------------------------------------------------------
+info "Administrator password"
+# Homebrew and some apps (DisplayLink, Zoom) need sudo partway through. Ask
+# once now and keep it fresh until this script ends, so you can walk away.
+echo "  Enter your Mac login password once. Setup won't ask again."
+sudo -v
+while true; do sudo -n true; sleep 50; kill -0 "$$" 2>/dev/null || exit; done 2>/dev/null &
+SUDO_KEEPALIVE_PID=$!
+trap 'kill "$SUDO_KEEPALIVE_PID" 2>/dev/null || true' EXIT
+ok "got it"
+
+# ---------------------------------------------------------------------------
+info "Touch ID for sudo"
+# sudo_local is the macOS file meant for this, and macOS updates keep it.
+SUDO_LOCAL=/etc/pam.d/sudo_local
+if grep -qE '^auth[[:space:]]+sufficient[[:space:]]+pam_tid\.so' "$SUDO_LOCAL" 2>/dev/null; then
+    ok "already on"
+elif [[ ! -f /etc/pam.d/sudo_local.template ]]; then
+    warn "this macOS is older than Sonoma; skipping Touch ID for sudo"
+else
+    echo 'auth       sufficient     pam_tid.so' | sudo tee -a "$SUDO_LOCAL" >/dev/null
+    ok "on (sudo in Terminal now accepts your fingerprint)"
+fi
+
+# ---------------------------------------------------------------------------
 info "Xcode Command Line Tools"
 if xcode-select -p >/dev/null 2>&1; then
     ok "already installed"
@@ -42,7 +66,8 @@ if [[ -x /opt/homebrew/bin/brew ]]; then
 elif [[ -x /usr/local/bin/brew ]]; then
     BREW=/usr/local/bin/brew             # Intel
 else
-    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    # NONINTERACTIVE: skip "Press RETURN"; sudo was already granted above.
+    NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
     if [[ -x /opt/homebrew/bin/brew ]]; then
         BREW=/opt/homebrew/bin/brew
     else
@@ -115,6 +140,7 @@ link() {
 link .zshrc
 link .gitconfig
 link config/starship.toml "$HOME/.config/starship.toml"
+link config/git/ignore "$HOME/.config/git/ignore"
 
 # ---------------------------------------------------------------------------
 info "macOS settings"
@@ -192,7 +218,8 @@ cat <<'EOF'
   Next steps:
   1. Restart your Mac so DisplayLink can load its driver.
   2. Open a new terminal window to load the new .zshrc.
-  3. Run 'gh auth login' to sign in to GitHub.
+  3. Run 'gh auth login' to sign in to GitHub. git push and pull over HTTPS
+     then use that sign-in too.
   4. Open each app once to sign in and grant the permissions it asks for.
   5. Install Muse (Meta) from https://ai.meta.com/muse/download/
      (Homebrew has no working cask for it yet.)
