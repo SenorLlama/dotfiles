@@ -194,11 +194,9 @@ cat <<'EOF'
   2. Open a new terminal window to load the new .zshrc.
   3. Run 'gh auth login' to sign in to GitHub.
   4. Open each app once to sign in and grant the permissions it asks for.
-  5. If your saved iTerm2 settings don't already use it, set the font to
-     "JetBrainsMono Nerd Font" (Settings > Profiles > Text) so Starship icons show.
-  6. Install Muse (Meta) from https://ai.meta.com/muse/download/
+  5. Install Muse (Meta) from https://ai.meta.com/muse/download/
      (Homebrew has no working cask for it yet.)
-  7. GoLand: File > Manage IDE Settings > Import Settings, and pick
+  6. GoLand: File > Manage IDE Settings > Import Settings, and pick
      apps/goland/settings.zip in this repo.
-  8. Log out and back in so key repeat and tap to click apply.
+  7. Log out and back in so key repeat and tap to click apply.
 EOF

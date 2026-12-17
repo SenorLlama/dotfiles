@@ -6,3 +6,11 @@ add_newline = false
 
 # Give up on slow git status checks in huge repos instead of hanging.
 command_timeout = 1000
+
+# Keep the cursor on the same line as the folder and branch.
+[line_break]
+disabled = true
+
+# Plain text instead of a Nerd Font icon, so the branch shows right in any font.
+[git_branch]
+symbol = ""
